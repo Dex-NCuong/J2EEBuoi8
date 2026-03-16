@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,8 +14,19 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
         <a class="navbar-brand" th:href="@{/products}">Home</a>
-        <div>
-            <a class="nav-link d-inline text-white" th:href="@{/products/create}">Products</a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link text-white" th:href="@{/products/create}"
+               sec:authorize="hasRole('ADMIN')">Thêm sản phẩm</a>
+
+            <!-- Hiển thị tên user đang đăng nhập -->
+            <span class="text-white" sec:authorize="isAuthenticated()">
+                Xin chào, <strong sec:authentication="name"></strong>
+            </span>
+
+            <!-- Nút Logout -->
+            <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+                <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+            </form>
         </div>
     </div>
 </nav>
@@ -30,5 +42,3 @@
 <script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
-
-
