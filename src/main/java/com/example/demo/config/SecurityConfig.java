@@ -41,6 +41,8 @@ public class SecurityConfig {
                     .hasRole("ADMIN")
                 // Ca ADMIN va USER deu xem duoc danh sach san pham
                 .requestMatchers("/products/**").hasAnyRole("ADMIN", "USER")
+                // Gio hang va dat hang cho tat ca user da dang nhap
+                .requestMatchers("/cart/**", "/order/**").hasAnyRole("ADMIN", "USER")
                 // Static resources khong can xac thuc
                 .requestMatchers("/images/**", "/css/**", "/js/**").permitAll()
                 // Tat ca cac request khac can dang nhap

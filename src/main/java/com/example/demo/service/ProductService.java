@@ -3,6 +3,10 @@ package com.example.demo.service;
 import com.example.demo.model.Product;
 import com.example.demo.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -38,6 +42,41 @@ public class ProductService {
 
     public void delete(Long id) {
         productRepository.deleteById(id);
+    }
+
+    /**
+     * Tim kiem + loc + sap xep + phan trang
+     * @param keyword   tu khoa tim kiem (co the null hoac rong)
+     * @param categoryId  id danh muc de loc (co the null)
+     * @param page      so trang (bat dau tu 0)
+     * @param size      so san pham moi trang
+     * @param sortField  truong sap xep (vd: "price")
+     * @param sortDir    huong sap xep ("asc" hoac "desc")
+     */
+    public Page<Product> searchProducts(String keyword, Long categoryId,
+                                         int page, int size,
+                                         String sortField, String sortDir) {
+        Sort sort = Sort.unsorted();
+        if (sortField != null && !sortField.isEmpty()) {
+            sort = sortDir.equalsIgnoreCase("desc")
+                    ? Sort.by(sortField).descending()
+                    : Sort.by(sortField).ascending();
+        }
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+        boolean hasCategory = categoryId != null;
+
+        if (hasKeyword && hasCategory) {
+            return productRepository.searchByNameAndCategory(keyword.trim(), categoryId, pageable);
+        } else if (hasKeyword) {
+            return productRepository.searchByName(keyword.trim(), pageable);
+        } else if (hasCategory) {
+            return productRepository.findByCategoryId(categoryId, pageable);
+        } else {
+            return productRepository.findAll(pageable);
+        }
     }
 
     public void updateImage(Product product, MultipartFile imageProduct) {
